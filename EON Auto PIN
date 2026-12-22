@@ -1,0 +1,50 @@
+
+// ==UserScript==
+// @name         EON Auto PIN
+// @namespace    eon-auto-pin
+// @version      3.0
+// @description  Automatic fill PIN
+// @match        https://eontv.bg/*
+// @grant        none
+// @run-at       document-idle
+// ==/UserScript==
+
+(() => {
+    'use strict';
+
+    const PIN = '0000';   //you pin code
+
+    function enterPIN() {
+        const fields = [...document.querySelectorAll('input')]
+            .filter(el =>
+                el.getClientRects().length > 0 &&
+                !el.disabled &&
+                !el.readOnly
+            );
+
+        if (fields.length !== 4) return;
+
+        console.log('[EON] find 4 fields:', fields);
+
+        fields.forEach((field, index) => {
+            const setter = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype, 'value'
+            ).set;
+
+            setter.call(field, PIN[index]);
+
+            field.dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+        });
+    }
+
+    new MutationObserver(enterPIN).observe(
+        document.documentElement,
+        { childList: true, subtree: true }
+    );
+
+    setInterval(enterPIN, 1000);
+
+})();
+
